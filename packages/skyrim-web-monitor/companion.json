@@ -2,12 +2,19 @@
   "format": 1,
   "id": "skyrim-web-monitor",
   "name": "Skyrim Web Monitor",
-  "version": "0.1.17",
-  "author": "Andrey Velsk (https://github.com/andreyvelsk)",
-  "description": "Stats, inventory, magic, hotkeys, quests and the map from SkyrimWebMonitor on the bottom screen; tap to equip, use or favorite. Needs SKSE, the Address Library and the SkyrimWebSocket plugin (installed automatically from its official release).",
-  "games": [{ "steam": 489830 }],
+  "version": "0.1.18",
+  "author": "andreyvelsk, Ckw25 (map)",
+  "description": "Stats, inventory, magic, hotkeys, quests and the map from SkyrimWebMonitor on the bottom screen. Needs SKSE, the Address Library and the SkyrimWebSocket plugin",
+  "games": [
+    {
+      "steam": 489830
+    }
+  ],
   "page": "page/index.html",
-  "link": { "connect": "ws://127.0.0.1:8765", "framing": "lines" },
+  "link": {
+    "connect": "ws://127.0.0.1:8765",
+    "framing": "lines"
+  },
   "install": {
     "downloads": [
       {
@@ -23,17 +30,34 @@
         "from": "map-dzi"
       }
     ],
-    "exe": { "replace": "SkyrimSELauncher.exe", "with": "skse64_loader.exe" }
+    "exe": {
+      "replace": "SkyrimSELauncher.exe",
+      "with": "skse64_loader.exe"
+    }
   },
   "requires": [
-    { "name": "SKSE64", "nexus": "skyrimspecialedition/30379", "file": "Steam", "present": ["skse64_loader.exe"] },
     {
-      "name": "Address Library for SKSE Plugins", "nexus": "skyrimspecialedition/32444", "file": "All in One",
+      "name": "SKSE64",
+      "nexus": "skyrimspecialedition/30379",
+      "file": "Steam",
       "present": [
-        "Data/SKSE/Plugins/versionlib-1-7-104-0.bin", "Data/SKSE/Plugins/versionlib-1-6-1179-0.bin",
-        "Data/SKSE/Plugins/versionlib-1-6-1170-0.bin", "Data/SKSE/Plugins/version-1-5-97-0.bin"
+        "skse64_loader.exe"
+      ]
+    },
+    {
+      "name": "Address Library for SKSE Plugins",
+      "nexus": "skyrimspecialedition/32444",
+      "file": "All in One",
+      "present": [
+        "Data/SKSE/Plugins/versionlib-1-7-104-0.bin",
+        "Data/SKSE/Plugins/versionlib-1-6-1179-0.bin",
+        "Data/SKSE/Plugins/versionlib-1-6-1170-0.bin",
+        "Data/SKSE/Plugins/version-1-5-97-0.bin"
       ]
     }
   ],
-  "permissions": ["commands", "game-files:read"]
+  "permissions": [
+    "commands",
+    "game-files:read"
+  ]
 }
