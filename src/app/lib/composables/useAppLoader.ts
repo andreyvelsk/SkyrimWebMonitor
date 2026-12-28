@@ -84,9 +84,8 @@ export function useAppLoader() {
     // Kick off DZI tile prefetch in the background BEFORE awaiting the
     // websocket connection. `connect()` can take a while (or hang while the
     // game is not running), and we don't want that to delay map readiness.
-    // Skipped in the DroidDeck companion build: tiles are not bundled in the
-    // MVP package (the map tab is hidden) and the host CSP blocks remote
-    // fetches anyway.
+    // Skipped in the DroidDeck companion build: tiles are bundled locally in
+    // the package and OpenSeadragon loads only the visible tiles on demand.
     if (!isDroidDeckBuild()) {
       void prefetchMapTiles(getMapConfig(null).dziUrl);
     }

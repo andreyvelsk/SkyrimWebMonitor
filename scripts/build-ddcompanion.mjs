@@ -6,6 +6,10 @@
 //   + generated licenses/attribution, preview sample
 //   → dist-ddcompanion/skyrim-web-monitor-<version>.ddcompanion
 //
+// Map DZI tiles are NOT bundled into the package: DroidDeck downloads them
+// at install time from companion.json install.downloads into the game folder
+// and the page reads them from /game/… (see src/pages/map/config/mapPaths.ts).
+//
 // The package version is taken from the root package.json and written into
 // companion.json so the companion package always matches the main app.
 //
@@ -128,6 +132,16 @@ function generateAttribution(usedIcons) {
     });
   }
 
+  const maps = [
+    {
+      worldspace: 'Tamriel',
+      files: ['map-dzi/tamriel.dzi', 'map-dzi/tamriel_files/**/*.webp'],
+      author: 'Ckw25',
+      name: 'Immersive Paper Map (3rd Edition)',
+      source: 'https://www.nexusmods.com/skyrimspecialedition/mods/54710',
+    },
+  ];
+
   const attribution = {
     license: {
       name: GAME_ICONS_LICENSE.name,
@@ -139,6 +153,7 @@ function generateAttribution(usedIcons) {
     },
     gameIcons,
     other,
+    maps,
   };
 
   const lines = [];
@@ -169,6 +184,14 @@ function generateAttribution(usedIcons) {
   lines.push('');
   for (const asset of other) {
     lines.push(`- \`${asset.path}\` (${asset.name}) — ${asset.author}. ${asset.changes}`);
+  }
+  lines.push('');
+  lines.push('## Map tiles');
+  lines.push('');
+  lines.push('The pre-rendered WebP Deep Zoom pyramids are downloaded by DroidDeck at install time from the SkyrimWebMonitor map assets:');
+  lines.push('');
+  for (const map of maps) {
+    lines.push(`- **${map.worldspace}** — ${map.name} by ${map.author} (${map.source})`);
   }
   lines.push('');
   lines.push('## Software');
@@ -233,13 +256,13 @@ function validatePackage() {
     [/fixtures\.json$/, 'fixtures.json'],
     [/sw\.js$|workbox|registerSW/, 'service worker files'],
     [/manifest\.webmanifest$|pwa-svg\.svg$/, 'PWA manifest/icon'],
-    [/\/map-dzi\//, 'map DZI tiles'],
+    [/\/map-dzi\//, 'map DZI tiles (downloaded at install time)'],
     [/node_modules/, 'node_modules'],
     [/\.env/, 'env files'],
   ];
 
   for (const file of files) {
-    const rel = path.relative(PKG_DIR, file);
+    const rel = path.relative(PKG_DIR, file).split(path.sep).join('/');
     for (const [pattern, label] of forbidden) {
       if (pattern.test(rel)) {
         fail(`forbidden file in package: ${rel} (${label})`);

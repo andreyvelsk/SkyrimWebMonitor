@@ -1,6 +1,8 @@
 import type { MapConfig, MapRegistry } from './lib/types';
+import { isDroidDeckBuild } from '@/shared/lib/droiddeck';
 import { tamrielProjection, TAMRIEL_IMAGE_CORRECTION } from '../data/projections/tamriel.ts';
 import { vynProjection, VYN_IMAGE_CORRECTION } from '../data/projections/vyn.ts';
+import { getMapDziUrl } from './mapPaths';
 
 
 // =============================================================
@@ -9,7 +11,7 @@ import { vynProjection, VYN_IMAGE_CORRECTION } from '../data/projections/vyn.ts'
 
 const tamrielConfig: MapConfig = {
   worldspace: 'Tamriel',
-  dziUrl: `${import.meta.env.BASE_URL}map-dzi/tamriel.dzi`,
+  dziUrl: getMapDziUrl('tamriel.dzi'),
   projectionData: tamrielProjection,
   imageCorrection: TAMRIEL_IMAGE_CORRECTION,
   cropX: 500,
@@ -27,13 +29,13 @@ const vynCommon = {
 };
 
 const vynConfig: MapConfig = {
-  dziUrl: `${import.meta.env.BASE_URL}map-dzi/vyn.dzi`,
+  dziUrl: getMapDziUrl('vyn.dzi'),
   ...vynCommon,
 };
 
 const vynRUConfig: MapConfig = {
   language: 'RU',
-  dziUrl: `${import.meta.env.BASE_URL}map-dzi/vyn_ru.dzi`,
+  dziUrl: getMapDziUrl('vyn_ru.dzi'),
   ...vynCommon,
 };
 
@@ -41,10 +43,16 @@ const vynRUConfig: MapConfig = {
 // Registry
 // =============================================================
 
-export const mapRegistry: MapRegistry = {
-  Tamriel: [tamrielConfig],
-  Vyn: [vynConfig, vynRUConfig],
-};
+// The DroidDeck companion package only downloads the Tamriel map; Vyn maps
+// are for Enderal and are available in the regular app builds only.
+export const mapRegistry: MapRegistry = isDroidDeckBuild()
+  ? {
+      Tamriel: [tamrielConfig],
+    }
+  : {
+      Tamriel: [tamrielConfig],
+      Vyn: [vynConfig, vynRUConfig],
+    };
 
 /** Fallback worldspace when the player's worldspace is unknown or null. */
 export const DEFAULT_MAP_WORLDSPACE = 'Tamriel';

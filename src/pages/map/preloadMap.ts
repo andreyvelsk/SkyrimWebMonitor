@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { isDroidDeckBuild } from '@/shared/lib/droiddeck';
 import { logger } from '@/shared/lib/utils/logger';
 import type { MapTilesManifest, DziInfo } from './lib/types';
 
@@ -212,6 +213,13 @@ async function loadDziInfo(dziUrl: string): Promise<DziInfo | null> {
  * a no-op.
  */
 export function prefetchMapTiles(dziUrl: string): Promise<void> {
+  // In the DroidDeck companion build map tiles are bundled locally in the
+  // package. Let OpenSeadragon load only the visible tiles directly from
+  // local files instead of prefetching the whole pyramid into Cache Storage.
+  if (isDroidDeckBuild()) {
+    return Promise.resolve();
+  }
+
   // Re-use an existing prefetch for the same DZI URL.
   const key = `prefetch:${dziUrl}`;
   const existing = prefetchByUrl.get(key);

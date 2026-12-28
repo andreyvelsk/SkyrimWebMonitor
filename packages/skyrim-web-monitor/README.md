@@ -25,12 +25,19 @@ The script:
    injected before the bundle);
 3. copies the allowlisted assets (used SVG icons, WOFF2 fonts);
 4. generates `page/licenses/` — game-icons CC BY 3.0 attribution,
-   OFL font notices and third-party notices;
+   OFL font notices, map credits and third-party notices;
 5. generates `preview/sample.txt` from the fixtures;
 6. zips everything into
    `dist-ddcompanion/skyrim-web-monitor-<version>.ddcompanion` and validates
    size (< 64 MiB), entry count (< 4000) and the absence of forbidden files
-   (map PNGs, SWFs, fixtures, service worker, …).
+   (map tiles/PNGs, SWFs, fixtures, service worker, …).
+
+Map tiles are not stored in git and are not bundled into `.ddcompanion`.
+DroidDeck downloads the versioned Tamriel-only `map-dzi-tamriel-<hash>.zip`
+archive at install time via `install.downloads` in `companion.json` (pinned
+by SHA-256), unpacks it into `Data/SkyrimWebMonitor/map-dzi` in the game
+folder, and the page loads tiles from
+`/game/Data/SkyrimWebMonitor/map-dzi/tamriel.dzi`.
 
 ## Layout
 
@@ -51,10 +58,11 @@ python DroidDeck-Companion-Template/tools/preview.py packages/skyrim-web-monitor
 
 ## Notes / MVP limitations
 
-- The map tab is hidden in the companion build: DZI tiles are not bundled
-  yet (distribution permission for the map artwork is still being confirmed,
-  and the package must stay under 64 MiB). Everything else — stats, hotkeys,
-  inventory, magic, quests and commands — works.
+- The map tab works offline after the package is enabled: DroidDeck
+  downloads and unpacks the Tamriel DZI tiles into the game folder at
+  install time (Vyn/Vyn RU maps are not included in the Skyrim companion
+  package). Eager tile prefetching into Cache Storage is disabled in the
+  companion build; OpenSeadragon loads only the visible tiles directly.
 - The page never connects to `ws://127.0.0.1:8765` itself; the endpoint is
   declared in `companion.json` and owned by DroidDeck.
 - GFX icons / game fonts are downloaded from the installed game via the

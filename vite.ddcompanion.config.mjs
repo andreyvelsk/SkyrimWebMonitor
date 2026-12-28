@@ -13,7 +13,9 @@ import { collectUsedIcons } from './scripts/collect-used-icons.js';
 //    other package files live next to it and are wiped-safe);
 //  - no vite-plugin-pwa / service worker / workbox / Capacitor code;
 //  - publicDir is disabled and only allowlisted assets (fonts, used icons)
-//    are copied — no map PNGs, SWFs, fixtures or DZI tiles;
+//    are copied — no map PNGs, SWFs or fixtures. Map DZI tiles are downloaded
+//    by DroidDeck at install time via companion.json install.downloads and
+//    served from the game folder under /game/…;
 //  - /droiddeck/bridge.js is injected into <head> before the app bundle;
 //  - absolute /fonts/… URLs in the compiled CSS are rewritten to ../fonts/
 //    so fonts resolve inside /page/….

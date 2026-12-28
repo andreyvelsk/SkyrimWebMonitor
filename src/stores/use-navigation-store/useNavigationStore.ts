@@ -2,7 +2,6 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSystemStore } from '../system/useSystemStore';
-import { isDroidDeckBuild } from '@/shared/lib';
 import { FEATURES } from '../system/lib/types';
 import type { Tab, SubTab } from './lib/types';
 
@@ -53,10 +52,9 @@ export const useNavigationStore = defineStore('navigation', () => {
           },
         ]
       : []),
-    // The map's DZI tiles are not shipped in the DroidDeck companion package
-    // (map rights/size are still being sorted out), so hide the tab there
-    // instead of shipping a broken screen.
-    ...(systemStore.isFeatureProvided(FEATURES.MAP) && !isDroidDeckBuild()
+    // The map's DZI tiles are bundled into the DroidDeck companion package at
+    // build time, so the map tab is available there too.
+    ...(systemStore.isFeatureProvided(FEATURES.MAP)
       ? [
           {
             id: 'map',

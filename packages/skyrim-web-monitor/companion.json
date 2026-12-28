@@ -4,7 +4,7 @@
   "name": "Skyrim Web Monitor",
   "version": "0.1.17",
   "author": "Andrey Velsk (https://github.com/andreyvelsk)",
-  "description": "Stats, inventory, magic, hotkeys and quests from SkyrimWebMonitor on the bottom screen; tap to equip, use or favorite. Needs SKSE, the Address Library and the SkyrimWebSocket plugin (installed automatically from its official release).",
+  "description": "Stats, inventory, magic, hotkeys, quests and the map from SkyrimWebMonitor on the bottom screen; tap to equip, use or favorite. Needs SKSE, the Address Library and the SkyrimWebSocket plugin (installed automatically from its official release).",
   "games": [{ "steam": 489830 }],
   "page": "page/index.html",
   "link": { "connect": "ws://127.0.0.1:8765", "framing": "lines" },
@@ -14,6 +14,13 @@
         "url": "https://github.com/andreyvelsk/SkyrimWebSocket/releases/download/v1.16.3/SkyrimWebSocket.dll",
         "sha256": "2aaf507a7c19505aabd30859b582af03882739784527312cebd1f0ac21b79dd8",
         "to": "Data/SKSE/Plugins/SkyrimWebSocket.dll"
+      },
+      {
+        "url": "https://github.com/andreyvelsk/SkyrimWebMonitor/releases/download/map-assets/map-dzi-tamriel-cee4f88eb73f.zip",
+        "sha256": "cee4f88eb73f4d23ae19ef38c1adadcce8442874bf4284b87b62e9919db649fc",
+        "to": "Data/SkyrimWebMonitor/map-dzi",
+        "unzip": true,
+        "from": "map-dzi"
       }
     ],
     "exe": { "replace": "SkyrimSELauncher.exe", "with": "skse64_loader.exe" }
