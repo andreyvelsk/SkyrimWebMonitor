@@ -3,6 +3,11 @@ import { DroidDeckClient } from '../droiddeckClient';
 import type { DroidDeckStatus } from '@/shared/lib/droiddeck';
 import type { ServerMessage } from '../lib/types';
 
+function parseJson(text: string): unknown {
+  const parsed: unknown = JSON.parse(text);
+  return parsed;
+}
+
 class FakeBridge {
   sent: string[] = [];
   sendResult = true;
@@ -129,7 +134,7 @@ describe('DroidDeckClient', () => {
     expect(client.query('q1', { x: 'player.x' })).toBe(true);
     expect(client.command('cmd-1', { command: 'use', formId: '0x123' })).toBe(true);
 
-    const sent: unknown[] = bridge.sent.map(s => JSON.parse(s));
+    const sent: unknown[] = bridge.sent.map(s => parseJson(s));
     expect(sent[0]).toMatchObject({ type: 'subscribe', id: 'player.stats', settings: { frequency: 250, sendOnChange: false } });
     expect(sent[1]).toMatchObject({ type: 'query', id: 'q1' });
     expect(sent[2]).toMatchObject({ type: 'command', id: 'cmd-1', command: 'use', formId: '0x123' });
