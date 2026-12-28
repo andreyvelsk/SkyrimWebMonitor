@@ -1,5 +1,8 @@
 <template>
-  <header class="navigation-header">
+  <header
+    class="navigation-header"
+    :class="{ 'navigation-header--bottom': isDroidDeck }"
+  >
     <div class="tab-bar-row">
       <!-- Main sections: inactive tabs show only an icon, the active one
            expands to reveal its name. -->
@@ -81,7 +84,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { BaseIcon } from '@/shared/ui';
 import { MAGIC_SCHOOL_ICON_PATHS } from '@/shared/lib/constants/magicSchoolIcons';
-import { useModal } from '@/shared/lib';
+import { useModal, isDroidDeckBuild } from '@/shared/lib';
 import { SettingsModalContent } from '@/features/settings';
 import { useNavigationStore } from '@/stores/use-navigation-store/useNavigationStore';
 import type { SubTab } from '@/stores/use-navigation-store/lib/types';
@@ -89,6 +92,10 @@ import type { SubTab } from '@/stores/use-navigation-store/lib/types';
 const nav = useNavigationStore();
 const { t } = useI18n();
 const { openModal } = useModal();
+
+// DroidDeck's expand-window control overlays the top edge of the companion
+// page, so the navigation docks to the bottom there.
+const isDroidDeck = isDroidDeckBuild();
 
 const visibleSubTabs = computed(() => nav.getVisibleSubTabs());
 
@@ -144,17 +151,34 @@ function openSettings(): void {
 
 <style scoped lang="scss">
 /*
- * Top bar: main sections (top strip) and the sub-tabs of the current
- * section (bottom strip) + settings. Both strips use the icon-strip
- * pattern: inactive tabs show only an icon, the active one expands to
- * reveal its name and gets an accent underline.
+ * Navigation bar: main sections (first strip) and the sub-tabs of the
+ * current section (second strip) + settings. Both strips use the
+ * icon-strip pattern: inactive tabs show only an icon, the active one
+ * expands to reveal its name and gets an accent underline.
+ * The header sits at the top by default; the DroidDeck build docks it
+ * to the bottom, moves the content separator border to the top edge and
+ * flips the strips so the sub-tabs sit above the main tabs.
  */
 
 .navigation-header {
   flex-shrink: 0;
   background-color: var(--skyrim-bg-medium);
+  border-bottom: 2px solid var(--skyrim-border-dark);
   position: relative;
   z-index: var(--z-sticky);
+
+  &--bottom {
+    display: flex;
+    flex-direction: column-reverse;
+    order: 1;
+    border-top: 2px solid var(--skyrim-border-dark);
+    border-bottom: none;
+
+    .cat-strip--sub {
+      border-top: none;
+      border-bottom: 2px solid var(--skyrim-border-dark);
+    }
+  }
 }
 
 .tab-bar-row {
@@ -162,7 +186,6 @@ function openSettings(): void {
   align-items: stretch;
   min-height: 40px;
   background-color: var(--skyrim-bg-dark);
-  border-bottom: 2px solid var(--skyrim-border-dark);
   box-sizing: border-box;
 }
 
@@ -177,7 +200,7 @@ function openSettings(): void {
 }
 
 .cat-strip--sub {
-  border-bottom: 2px solid var(--skyrim-border-dark);
+  border-top: 2px solid var(--skyrim-border-dark);
 }
 
 
