@@ -16,6 +16,7 @@ import {
 import { GLOBAL_SUBSCRIPTIONS } from '@/app/config/globalSubscriptions';
 import { DataRouter } from '@/stores/adapters/dataRouter';
 import { prefetchMapTiles, getMapConfig } from '@/pages/map';
+import { isDroidDeckBuild } from '@/shared/lib';
 import { logger } from '@/shared/lib/utils/logger';
 
 export function useAppLoader() {
@@ -83,7 +84,12 @@ export function useAppLoader() {
     // Kick off DZI tile prefetch in the background BEFORE awaiting the
     // websocket connection. `connect()` can take a while (or hang while the
     // game is not running), and we don't want that to delay map readiness.
-    void prefetchMapTiles(getMapConfig(null).dziUrl);
+    // Skipped in the DroidDeck companion build: tiles are not bundled in the
+    // MVP package (the map tab is hidden) and the host CSP blocks remote
+    // fetches anyway.
+    if (!isDroidDeckBuild()) {
+      void prefetchMapTiles(getMapConfig(null).dziUrl);
+    }
 
     // Attempt to hydrate game fonts from IndexedDB immediately, without
     // waiting for a WebSocket connection. If fonts are already cached they

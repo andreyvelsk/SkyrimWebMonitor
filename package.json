@@ -31,6 +31,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:android": "BASE_PATH=./ VITE_CAPACITOR=true vite build",
+    "build:ddcompanion": "node scripts/build-ddcompanion.mjs",
     "preview": "vite preview",
     "tsc": "vue-tsc --noEmit",
     "release": "node ./scripts/release.js",

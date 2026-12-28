@@ -1,8 +1,8 @@
+export { WebSocketClient } from './websocket';
+export { DroidDeckClient } from './droiddeckClient';
+export { getWebSocketClient } from './client';
 export {
-  WebSocketClient,
-  getWebSocketClient,
-} from './websocket';
-export {
+  type WebSocketClientLike,
   type ClientMessage,
   type ServerMessage,
   type DataMessage,

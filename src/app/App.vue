@@ -24,8 +24,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { storeToRefs } from 'pinia';
+import { isDroidDeckBuild } from '@/shared/lib';
 import { SkyrimNavigation, SkyrimContent } from '@/app/ui';
 import {
   ConnectionStatus,
@@ -49,7 +50,12 @@ const isConnected = computed(
 );
 
 useAppLoader();
-const { showToast } = useBackGuard();
+
+// The DroidDeck host owns navigation — the page must not push history
+// states or intercept the back gesture inside the companion WebView.
+const isDroidDeck = isDroidDeckBuild();
+const backGuard = isDroidDeck ? { showToast: ref(false) } : useBackGuard();
+const { showToast } = backGuard;
 </script>
 
 <style scoped lang="scss">

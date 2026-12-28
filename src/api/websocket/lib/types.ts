@@ -163,6 +163,33 @@ export type ServerMessage =
 
 export type MessageHandler = (_message: ServerMessage) => void;
 
+/**
+ * Public surface shared by the browser WebSocket client and the DroidDeck
+ * bridge client, consumed by the websocket Pinia store.
+ */
+export interface WebSocketClientLike {
+  getReconnectAttempts(): number;
+  getMaxReconnectAttempts(): number;
+  getUrl(): string;
+  connect(): Promise<void>;
+  reconnect(): Promise<void>;
+  disconnect(): void;
+  subscribe(
+    _id: string,
+    _fields: Record<string, string>,
+    _frequency?: number,
+    _sendOnChange?: boolean
+  ): boolean;
+  unsubscribe(_id?: string): boolean;
+  unsubscribeAll(): boolean;
+  query(_id: string, _fields: Record<string, string>): boolean;
+  setCommandsEnabled(_enabled: boolean): void;
+  command(_id: string, _options: SendCommandOptions, _respectCommandsGate?: boolean): boolean;
+  isConnected(): boolean;
+  onMessage(_handler: MessageHandler): RegistrationCleanup;
+  on(_event: string, _callback: EventCallback): RegistrationCleanup;
+}
+
 export type EventCallback = (_data?: unknown) => void;
 
 export interface RegistrationCleanup {

@@ -481,14 +481,8 @@ class WebSocketClient {
   }
 }
 
-// Singleton instance
-let instance: WebSocketClient | null = null;
-
-export function getWebSocketClient(): WebSocketClient {
-  if (!instance) {
-    instance = new WebSocketClient();
-  }
-  return instance;
-}
-
 export { WebSocketClient };
+
+// The singleton lives in ./client so that the DroidDeck bridge transport can
+// be selected per build without the browser client depending on it.
+export { getWebSocketClient } from './client';

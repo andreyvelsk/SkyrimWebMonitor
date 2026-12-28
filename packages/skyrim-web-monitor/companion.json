@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "skyrim-web-monitor",
+  "name": "Skyrim Web Monitor",
+  "version": "0.1.17",
+  "author": "Andrey Velsk (https://github.com/andreyvelsk)",
+  "description": "Stats, inventory, magic, hotkeys and quests from SkyrimWebMonitor on the bottom screen; tap to equip, use or favorite. Needs SKSE, the Address Library and the SkyrimWebSocket plugin (installed automatically from its official release).",
+  "games": [{ "steam": 489830 }],
+  "page": "page/index.html",
+  "link": { "connect": "ws://127.0.0.1:8765", "framing": "lines" },
+  "install": {
+    "downloads": [
+      {
+        "url": "https://github.com/andreyvelsk/SkyrimWebSocket/releases/download/v1.16.3/SkyrimWebSocket.dll",
+        "sha256": "2aaf507a7c19505aabd30859b582af03882739784527312cebd1f0ac21b79dd8",
+        "to": "Data/SKSE/Plugins/SkyrimWebSocket.dll"
+      }
+    ],
+    "exe": { "replace": "SkyrimSELauncher.exe", "with": "skse64_loader.exe" }
+  },
+  "requires": [
+    { "name": "SKSE64", "nexus": "skyrimspecialedition/30379", "file": "Steam", "present": ["skse64_loader.exe"] },
+    {
+      "name": "Address Library for SKSE Plugins", "nexus": "skyrimspecialedition/32444", "file": "All in One",
+      "present": [
+        "Data/SKSE/Plugins/versionlib-1-7-104-0.bin", "Data/SKSE/Plugins/versionlib-1-6-1179-0.bin",
+        "Data/SKSE/Plugins/versionlib-1-6-1170-0.bin", "Data/SKSE/Plugins/version-1-5-97-0.bin"
+      ]
+    }
+  ],
+  "permissions": ["commands", "game-files:read"]
+}
