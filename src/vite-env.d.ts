@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_CAPACITOR?: string;
   readonly VITE_WS_URL?: string;
   readonly VITE_FIXTURES_PATH?: string;
+  readonly VITE_DROIDDECK?: string;
 }
 
 interface ImportMeta {

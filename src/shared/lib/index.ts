@@ -1,3 +1,10 @@
+export {
+  isDroidDeckBuild,
+  hasDroidDeckBridge,
+  getDroidDeckBridge,
+  type DroidDeckBridge,
+  type DroidDeckStatus,
+} from './droiddeck';
 export { WS_CONFIG } from './config/websocket';
 export { CONNECTION_STATUS } from './constants/connection';
 export { useModal } from './composables/useModal';

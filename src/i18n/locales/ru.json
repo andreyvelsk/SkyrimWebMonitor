@@ -229,6 +229,7 @@
         "saveEndpoint": "Сохранить",
         "invalidEndpoint": "Введите корректный адрес WebSocket",
         "reconnect": "Переподключиться",
+        "ddManaged": "Подключение управляется DroidDeck",
         "credits": "Credits",
         "iconsBy": "Иконки -",
         "mapFrom": "Карта Тамриэля -",

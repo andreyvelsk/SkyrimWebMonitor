@@ -228,6 +228,7 @@
         "saveEndpoint": "Save",
         "invalidEndpoint": "Enter a valid WebSocket address",
         "reconnect": "Reconnect",
+        "ddManaged": "Connection is managed by DroidDeck",
         "credits": "Credits",
         "iconsBy": "Icons -",
         "mapFrom": "Tamriel map -",

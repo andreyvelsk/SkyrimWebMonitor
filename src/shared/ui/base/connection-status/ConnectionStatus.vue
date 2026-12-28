@@ -24,7 +24,18 @@
         {{ subText }}
       </p>
 
+      <!-- DroidDeck companion build: the connection is owned by the host —
+           show the fixed endpoint for diagnostics only. -->
+      <p
+        v-if="isDroidDeck"
+        class="endpoint-fixed"
+      >
+        {{ $t('shared.ui.connectionStatus.ddManaged') }}<br>
+        <span class="endpoint-fixed__url">{{ wsStore.endpointUrl }}</span>
+      </p>
+
       <form
+        v-else
         class="endpoint-form"
         @submit.prevent="handleEndpointSubmit"
       >
@@ -65,7 +76,10 @@
         </p>
       </form>
 
-      <div class="actions">
+      <div
+        v-if="!isDroidDeck"
+        class="actions"
+      >
         <button
           class="btn btn-lg btn-primary"
           @click="handleReconnect"
@@ -87,8 +101,11 @@ import { useI18n } from 'vue-i18n';
 import { useWebSocketStore } from '@/stores/use-websocket-store/useWebsocketStore';
 import { CONNECTION_STATUS } from '@/shared/lib/constants/connection';
 import { normalizeWsUrl } from '@/shared/lib/config/websocket';
+import { isDroidDeckBuild } from '@/shared/lib';
 import AttributionCredits from '../attribution-credits/AttributionCredits.vue';
 import DisplayControls from '../display-controls/DisplayControls.vue';
+
+const isDroidDeck = isDroidDeckBuild();
 
 type StatusState =
   | 'connected'
@@ -251,6 +268,17 @@ function handleReconnect(): void {
   min-height: var(--font-size-sm);
   max-width: min(100%, 28rem);
   text-align: center;
+}
+
+.endpoint-fixed {
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--skyrim-text-secondary);
+  text-align: center;
+
+  &__url {
+    color: var(--skyrim-text-dim);
+  }
 }
 
 .endpoint-form {

@@ -3,9 +3,11 @@ name: Build map tiles
 # Run this workflow manually whenever source map PNGs in public/maps/ are
 # added or replaced. It downloads all PNGs from the `map-source` release,
 # regenerates a Deep Zoom (DZI) tile pyramid for each one with libvips,
-# packages everything as `map-dzi.tar.gz` and uploads it to the `map-assets`
-# release (replacing any previous asset). The deploy workflow then pulls
-# this tarball on every push.
+# packages everything as `map-dzi.tar.gz` (deploy/Android) plus a
+# deterministic Tamriel-only `map-dzi-tamriel.zip` /
+# `map-dzi-tamriel-<hash>.zip` for DroidDeck companion install.downloads,
+# and uploads them to the `map-assets` release. The deploy workflow then
+# pulls the tarball on every push.
 #
 # Triggered manually only — normal pushes to main/dev never re-run this.
 
@@ -91,6 +93,41 @@ jobs:
           tar -czf map-dzi.tar.gz map-dzi
           ls -la map-dzi.tar.gz
 
+      - name: Build companion map zip (Tamriel only)
+        # DroidDeck companion install.downloads only unpacks ZIP archives.
+        # Only the Tamriel map is shipped to the Skyrim companion (Vyn/Vyn RU
+        # are Enderal maps). Keep this deterministic (sorted entries, fixed
+        # timestamps, only .dzi + .webp) so the same tiles produce the same
+        # SHA-256.
+        run: |
+          cd map-build
+          python3 - <<'PY'
+          import os, zipfile
+
+          with zipfile.ZipFile('map-dzi-tamriel.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+              for dirpath, dirnames, filenames in os.walk('map-dzi'):
+                  dirnames.sort()
+                  filenames.sort()
+                  for filename in filenames:
+                      if not filename.endswith(('.dzi', '.webp')):
+                          continue
+                      full = os.path.join(dirpath, filename)
+                      arcname = os.path.relpath(full, '.').replace(os.sep, '/')
+                      if not (arcname == 'map-dzi/tamriel.dzi' or arcname.startswith('map-dzi/tamriel_files/')):
+                          continue
+                      info = zipfile.ZipInfo(arcname, date_time=(1980, 1, 1, 0, 0, 0))
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      info.external_attr = 0o644 << 16
+                      with open(full, 'rb') as source:
+                          zf.writestr(info, source.read())
+          PY
+          HASH=$(sha256sum map-dzi-tamriel.zip | cut -d' ' -f1)
+          VERSIONED="map-dzi-tamriel-${HASH:0:12}.zip"
+          cp map-dzi-tamriel.zip "$VERSIONED"
+          echo "map-dzi-tamriel.zip sha256: $HASH"
+          echo "versioned zip: $VERSIONED"
+          ls -la map-dzi-tamriel.zip "$VERSIONED"
+
       - name: Upload to map-assets release (create if missing, replace asset)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -102,5 +139,13 @@ jobs:
               --title "Map assets" \
               --notes "Pre-built DZI tile pyramids for all maps. Regenerated automatically by .github/workflows/build-map.yml whenever source PNGs change."
           fi
-          # --clobber replaces an existing asset of the same name.
-          gh release upload "$TAG" map-build/map-dzi.tar.gz --clobber
+          HASH=$(sha256sum map-build/map-dzi-tamriel.zip | cut -d' ' -f1)
+          VERSIONED="map-dzi-tamriel-${HASH:0:12}.zip"
+          # --clobber replaces map-dzi.tar.gz/map-dzi-tamriel.zip; the
+          # hash-named zip is immutable so old companion versions stay
+          # reproducible.
+          gh release upload "$TAG" \
+            map-build/map-dzi.tar.gz \
+            map-build/map-dzi-tamriel.zip \
+            "map-build/$VERSIONED" \
+            --clobber

@@ -13,6 +13,7 @@ initThemeGamut();
 const ICON_CACHE_NAME = 'app-icons';
 const USED_ICON_PATHS = __USED_ICON_PATHS__;
 const IS_CAPACITOR_BUILD = import.meta.env.VITE_CAPACITOR === 'true';
+const IS_DROIDDECK_BUILD = import.meta.env.VITE_DROIDDECK === 'true';
 
 async function warmUsedIcons() {
   if (!('caches' in window) || !navigator.onLine || !USED_ICON_PATHS.length) {
@@ -45,16 +46,16 @@ async function warmUsedIcons() {
 
 // Push a guard entry immediately so the Android back gesture is intercepted
 // even before Vue mounts (prevents instant app close on first back swipe).
-if (!IS_CAPACITOR_BUILD && !history.state?.pwaBackGuard) {
+// Skipped in the DroidDeck companion build: the host owns navigation there.
+if (!IS_CAPACITOR_BUILD && !IS_DROIDDECK_BUILD && !history.state?.pwaBackGuard) {
   history.pushState({ pwaBackGuard: true }, '');
 }
 
 // Register service worker for PWA only in production (avoid dev caching).
-// The registration uses `updateViaCache: 'none'` so the browser always fetches
-// a fresh `sw.js` instead of reusing a stale HTTP-cached copy. This matters on
-// installed PWAs, where the browser can otherwise keep an old service worker
-// around even after a new GitHub Pages deploy.
-if (import.meta.env.PROD && !IS_CAPACITOR_BUILD) {
+// Skipped in the DroidDeck companion build: the package is served from the
+// host's local companion origin, has no service worker and must not pull
+// workbox-window into the bundle.
+if (import.meta.env.PROD && !IS_CAPACITOR_BUILD && !IS_DROIDDECK_BUILD) {
   const intervalMs = 60 * 60 * 1000; // periodic re-check while app is open
   const swUrl = `${import.meta.env.BASE_URL}sw.js`;
   const swScope = import.meta.env.BASE_URL;

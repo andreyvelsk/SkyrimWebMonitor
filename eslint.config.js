@@ -229,6 +229,8 @@ export default [
       'public',
       'build',
       'tmp',
+      'packages',
+      'DroidDeck-Companion-Template',
       'capacitor.config.ts'
     ]
   },

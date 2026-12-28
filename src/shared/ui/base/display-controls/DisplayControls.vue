@@ -41,6 +41,7 @@
       </button>
 
       <button
+        v-if="!isDroidDeck"
         class="display-controls__btn"
         type="button"
         :title="isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'"
@@ -121,6 +122,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
+import { isDroidDeckBuild } from '@/shared/lib';
 import {
   currentZoom,
   ZOOM_STEP,
@@ -128,6 +130,10 @@ import {
   ZOOM_MAX,
   persistZoom,
 } from '@/shared/lib/composables/useAppZoom';
+
+// In the DroidDeck companion build the page runs inside the host's WebView —
+// no fullscreen control there (zoom stays available).
+const isDroidDeck = isDroidDeckBuild();
 
 // Whether to teleport the controls to <body>. Defaults to true so the
 // fixed-position controls stay outside any zoom/transform context.

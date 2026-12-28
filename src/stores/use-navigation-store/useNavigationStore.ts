@@ -52,6 +52,8 @@ export const useNavigationStore = defineStore('navigation', () => {
           },
         ]
       : []),
+    // The map's DZI tiles are bundled into the DroidDeck companion package at
+    // build time, so the map tab is available there too.
     ...(systemStore.isFeatureProvided(FEATURES.MAP)
       ? [
           {

@@ -20,5 +20,22 @@ export function buildIconPath(iconPath: string): string {
     return embeddedIconUrl;
   }
 
-  return `${getIconBasePath()}/${iconPath}`;
+  const path = `${getIconBasePath()}/${iconPath}`;
+
+  // BaseIcon passes its icon URL through a CSS custom property and consumes it
+  // in the stylesheet's `mask-image: var(--icon-src)`. Per CSS variables spec,
+  // relative URLs are resolved against the stylesheet URL (page/assets/*.css),
+  // not the document. With a relative Vite base (`./`, DroidDeck companion
+  // build) that turns `./icons/...` into `/page/page/assets/icons/...` (404).
+  // Resolve against the document at runtime so the URL is absolute before it
+  // reaches CSS.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith('/')) {
+    return path;
+  }
+
+  if (typeof document !== 'undefined' && document.baseURI) {
+    return new URL(path, document.baseURI).href;
+  }
+
+  return path;
 }
